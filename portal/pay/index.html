@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment · DotCom by Arshees</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#6B1E3A">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#6B1E3A;--wine2:#8a2a4d;--gold:#C9A24A;--cream:#FBF7F2;--ink:#22181c;--mute:#7a6b70;--line:#eadfd8;--ok:#2f7d4f;--bad:#b4363c;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.brand{font:600 22px Fraunces,Georgia,serif;color:var(--wine);letter-spacing:-.01em;margin-bottom:18px;text-align:center}
+.brand small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 22px;width:min(460px,100%);box-shadow:0 18px 40px -26px rgba(107,30,58,.35)}
+h1{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.rows{border-top:1px solid var(--line);margin:0;padding:0;list-style:none}
+.rows li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows li span:first-child{color:var(--mute)}
+.rows li b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rows li.total{font-size:17px;border-bottom:0}.rows li.total span:first-child{color:var(--ink);font-weight:600}
+.note{background:#f7efe9;border-radius:12px;padding:12px 14px;font-size:14px;color:#4d3d43;margin:14px 0 0}
+.btn{display:block;width:100%;border:0;border-radius:99px;background:var(--wine);color:#fff;font:600 16px Inter,sans-serif;padding:15px 18px;margin-top:18px;cursor:pointer}
+.btn:hover{background:var(--wine2)}.btn:disabled{opacity:.55;cursor:default}
+.back{display:block;text-align:center;margin-top:14px;color:var(--mute);font-size:14px}
+.msg{margin-top:14px;font-size:14px;min-height:20px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.foot{margin-top:22px;color:var(--mute);font-size:12.5px;text-align:center;max-width:460px}
+.foot a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="brand">DotCom by Arshees<small>Payment</small></div>
+
+<main class="card" id="card" hidden>
+  <h1 id="title">Your plan</h1>
+  <p class="sub" id="clinic"></p>
+  <ul class="rows" id="rows"></ul>
+  <p class="note" id="note"></p>
+  <button class="btn" id="pay" type="button">Pay securely</button>
+  <p class="msg" id="msg" role="status"></p>
+  <a class="back" id="back" href="https://homoeos.app/app/#billing">Go back without paying</a>
+</main>
+
+<main class="card" id="bad" hidden>
+  <h1>This payment link is not complete</h1>
+  <p class="sub">Please open <b>Billing</b> in HomoeOS and choose your plan again. Nothing was charged.</p>
+  <a class="btn" style="text-align:center;text-decoration:none" href="https://homoeos.app/app/#billing">Open HomoeOS Billing</a>
+</main>
+
+<p class="foot">Payments are handled by Razorpay. DotCom by Arshees never sees your card or UPI PIN.<br>Website and HomoeOS by DotCom by Arshees, India · <a href="mailto:clinic@homoeos.app">clinic@homoeos.app</a></p>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var g = function (k) { return (q.get(k) || '').trim(); };
+  var key = g('k'), order = g('o'), sub = g('s');
+  var total = Number(g('a')), base = Number(g('base')) || 0, nameFee = g('nf') === '' ? null : Number(g('nf'));
+  var auto = g('auto') === '1', now = g('now') !== '0';
+  var inr = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Only ever send the owner back to HomoeOS itself.
+  var back = 'https://homoeos.app/app/#billing';
+  try { var b = new URL(g('back')); if (b.protocol === 'https:' && b.hostname === 'homoeos.app' && b.pathname.indexOf('/app/') === 0) back = b.toString(); } catch (e) { /* default */ }
+
+  var okKey = /^rzp_(live|test)_[A-Za-z0-9]{6,40}$/.test(key);
+  var okRef = (/^order_[A-Za-z0-9]{6,40}$/.test(order) && !sub) || (/^sub_[A-Za-z0-9]{6,40}$/.test(sub) && !order);
+  if (!okKey || !okRef || !(total > 0) || total > 500000) { $('bad').hidden = false; return; }
+
+  var plan = g('p') || 'Plan', clinic = g('c'), name = g('n');
+  $('title').textContent = 'DotCom website + HomoeOS';
+  $('clinic').textContent = clinic ? 'For ' + clinic : '';
+  $('back').href = back;
+  var rows = [];
+  rows.push(['Plan', plan]);
+  if (auto) rows.push(['Each month', inr(base || total)]);
+  if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' once' : ' · free with a yearly plan')]);
+  rows.push([auto && !now ? 'To pay today' : 'Total to pay today', auto && !now ? (nameFee > 0 ? inr(nameFee) : 'Nothing') : inr(total), true]);
+  rows.forEach(function (r) {
+    var li = document.createElement('li'); if (r[2]) li.className = 'total';
+    var a = document.createElement('span'), v = document.createElement('b');
+    a.textContent = r[0]; v.textContent = r[1]; li.appendChild(a); li.appendChild(v); $('rows').appendChild(li);
+  });
+  $('note').textContent = auto
+    ? (now ? 'This sets up auto-debit (UPI AutoPay or card). Today’s amount is taken now and ' + inr(base || total) + ' is taken by itself every month. You can switch it off any time in HomoeOS Billing.'
+           : 'This sets up auto-debit (UPI AutoPay or card). Your first monthly payment of ' + inr(base || total) + ' is taken when your current paid period ends. You can switch it off any time in HomoeOS Billing.')
+    : 'One payment for the whole period. No refund once paid. We remind you before the next one is due.';
+  $('pay').textContent = auto ? (now ? 'Pay ' + inr(total) + ' and set up auto-debit' : 'Set up auto-debit') : 'Pay ' + inr(total) + ' securely';
+  $('card').hidden = false;
+
+  var say = function (t, cls) { $('msg').textContent = t; $('msg').className = 'msg' + (cls ? ' ' + cls : ''); };
+  var loading = null;
+  function loadCheckout() {
+    if (window.Razorpay) return Promise.resolve();
+    if (loading) return loading;
+    loading = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.onload = ok; s.onerror = function () { loading = null; no(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  $('pay').addEventListener('click', function () {
+    var btn = $('pay'); btn.disabled = true; say('Opening the payment window…');
+    loadCheckout().then(function () {
+      var opt = {
+        key: key, name: 'DotCom by Arshees', description: 'Website + HomoeOS: ' + plan,
+        prefill: { email: g('e'), contact: g('m') }, theme: { color: '#6B1E3A' },
+        handler: function () { say('Payment done. Taking you back to HomoeOS…', 'ok'); location.href = back; },
+        modal: { ondismiss: function () { btn.disabled = false; say('The payment window was closed. Nothing was charged unless your bank says so.'); } }
+      };
+      if (order) opt.order_id = order; else { opt.subscription_id = sub; opt.recurring = true; }
+      var rz = new window.Razorpay(opt);
+      rz.on('payment.failed', function (r) { btn.disabled = false; say((r && r.error && r.error.description) || 'The payment did not go through. Please try again.', 'bad'); });
+      rz.open(); say('');
+    }).catch(function () { btn.disabled = false; say('The payment window could not open. Check your internet and try again.', 'bad'); });
+  });
+})();
+</script>
+</body>
+</html>
