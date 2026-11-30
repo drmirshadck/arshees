@@ -82,7 +82,7 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
   var q = new URLSearchParams(location.search);
   var g = function (k) { return (q.get(k) || '').trim(); };
   var key = g('k'), order = g('o'), sub = g('s');
-  var total = Number(g('a')), base = Number(g('base')) || 0, nameFee = g('nf') === '' ? null : Number(g('nf'));
+  var total = Number(g('a')), base = Number(g('base')) || 0, nameFee = g('nf') === '' ? null : Number(g('nf')), designFee = g('df') === '' ? null : Number(g('df'));
   var auto = g('auto') === '1', now = g('now') !== '0';
   var inr = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
   var $ = function (id) { return document.getElementById(id); };
@@ -102,8 +102,10 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
   var rows = [];
   rows.push(['Plan', plan]);
   if (auto) rows.push(['Each month', inr(base || total)]);
-  if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' once' : ' · free with a yearly plan')]);
-  rows.push([auto && !now ? 'To pay today' : 'Total to pay today', auto && !now ? (nameFee > 0 ? inr(nameFee) : 'Nothing') : inr(total), true]);
+  if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' once' : '')]);
+  if (designFee > 0) rows.push(['A website designed for your clinic', inr(designFee) + ' once']);
+  var once = (nameFee > 0 ? nameFee : 0) + (designFee > 0 ? designFee : 0);
+  rows.push([auto && !now ? 'To pay today' : 'Total to pay today', auto && !now ? (once > 0 ? inr(once) : 'Nothing') : inr(total), true]);
   rows.forEach(function (r) {
     var li = document.createElement('li'); if (r[2]) li.className = 'total';
     var a = document.createElement('span'), v = document.createElement('b');
