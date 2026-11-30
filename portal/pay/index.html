@@ -5,36 +5,59 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Payment · DotCom by Arshees</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#6B1E3A">
+<meta name="theme-color" content="#1E3A8A">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Rubik:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#6B1E3A;--wine2:#8a2a4d;--gold:#C9A24A;--cream:#FBF7F2;--ink:#22181c;--mute:#7a6b70;--line:#eadfd8;--ok:#2f7d4f;--bad:#b4363c;--r:16px}
+/* Same look as HomoeOS (homoeos.app): white surfaces, deep blue, vivid green, Outfit + Figtree; follows the device's night mode. */
+:root{--paper:#F5F8F7;--panel:#FFFFFF;--ink:#0F172A;--muted:#5B6577;--line:#E2E8EC;--accent:#1E3A8A;--accent-soft:#E6ECFA;--gold:#1DB57A;--gold-soft:#DFF6EC;--green-ink:#0E7A50;--cta-ink:#04261A;--bad:#B03636;--good:#2C7A4C;--wine:#6B1E2E;
+  --shadow:0 1px 2px rgba(15,30,25,.05),0 10px 30px rgba(15,30,25,.07);--fd:'Outfit',system-ui,-apple-system,sans-serif;--fb:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0B1220;--panel:#111A2B;--ink:#E8EEF7;--muted:#93A0B4;--line:#22304A;--accent:#7EA2FF;--accent-soft:#1B2A4D;--gold:#34D399;--gold-soft:#12352A;--green-ink:#6EE7B7;--cta-ink:#04261A;--bad:#EE7B73;--good:#5CC48A;--wine:#F0C9D1;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
-.brand{font:600 22px Fraunces,Georgia,serif;color:var(--wine);letter-spacing:-.01em;margin-bottom:18px;text-align:center}
-.brand small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 22px;width:min(460px,100%);box-shadow:0 18px 40px -26px rgba(107,30,58,.35)}
-h1{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--fb);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 16px 44px;
+  background:radial-gradient(760px 420px at 92% -10%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 62%),radial-gradient(620px 420px at -12% 24%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),var(--paper)}
+/* the two names side by side */
+.logos{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.arshees{display:flex;align-items:center;gap:9px;text-decoration:none}
+.arshees svg{width:38px;height:38px;flex:none}
+.arshees b{font:600 27px/1 Rubik,system-ui,sans-serif;letter-spacing:-.025em;color:var(--wine)}
+.logos .bar{width:1px;height:30px;background:var(--line)}
+.word{font-family:var(--fd);font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--accent);white-space:nowrap;text-decoration:none}
+.word .os{color:var(--gold)}
+.word .os::after{content:"\2122";font-size:.42em;font-weight:600;letter-spacing:0;vertical-align:super;margin-left:.1em;opacity:.85}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green-ink);background:var(--gold-soft);border-radius:999px;padding:5px 12px;margin:10px 0 18px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 24px;width:min(470px,100%);box-shadow:var(--shadow)}
+h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 18px}
 .rows{border-top:1px solid var(--line);margin:0;padding:0;list-style:none}
-.rows li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
-.rows li span:first-child{color:var(--mute)}
+.rows li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows li span:first-child{color:var(--muted)}
 .rows li b{font-weight:600;text-align:right;overflow-wrap:anywhere}
-.rows li.total{font-size:17px;border-bottom:0}.rows li.total span:first-child{color:var(--ink);font-weight:600}
-.note{background:#f7efe9;border-radius:12px;padding:12px 14px;font-size:14px;color:#4d3d43;margin:14px 0 0}
-.btn{display:block;width:100%;border:0;border-radius:99px;background:var(--wine);color:#fff;font:600 16px Inter,sans-serif;padding:15px 18px;margin-top:18px;cursor:pointer}
-.btn:hover{background:var(--wine2)}.btn:disabled{opacity:.55;cursor:default}
-.back{display:block;text-align:center;margin-top:14px;color:var(--mute);font-size:14px}
-.msg{margin-top:14px;font-size:14px;min-height:20px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
-.foot{margin-top:22px;color:var(--mute);font-size:12.5px;text-align:center;max-width:460px}
+.rows li.total{border-bottom:0;align-items:baseline}.rows li.total span:first-child{color:var(--ink);font-weight:700}
+.rows li.total b{font:800 26px/1 var(--fd);letter-spacing:-.03em;color:var(--accent)}
+.note{background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink);margin:14px 0 0}
+.btn{display:block;width:100%;border:1px solid var(--gold);border-radius:999px;background:var(--gold);color:var(--cta-ink);font:700 16px var(--fb);padding:15px 18px;margin-top:18px;cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--gold) 70%,transparent)}
+.btn:hover{filter:brightness(1.05)}.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.back{display:block;text-align:center;margin-top:14px;color:var(--muted);font-size:14px}
+.msg{margin-top:14px;font-size:14px;min-height:20px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--good)}
+.foot{margin-top:22px;color:var(--muted);font-size:12.5px;text-align:center;max-width:470px}
 .foot a{color:inherit}
 [hidden]{display:none!important}
+@media (max-width:380px){.arshees b{font-size:23px}.word{font-size:25px}.logos{gap:12px}}
 </style>
 </head>
 <body>
-<div class="brand">DotCom by Arshees<small>Payment</small></div>
+<div class="logos" aria-label="arshees and HomoeOS">
+  <span class="arshees"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#6B1E2E"/><circle cx="40" cy="40" r="33" fill="none" stroke="#F6EEE3" stroke-width="1.5" stroke-dasharray="3 4"/><text x="37" y="57" text-anchor="middle" font-family="Rubik,system-ui,sans-serif" font-weight="600" font-size="46" fill="#F6EEE3">a</text><circle cx="57" cy="52" r="5.5" fill="#E2A93B"/></svg><b>arshees</b></span>
+  <span class="bar" aria-hidden="true"></span>
+  <span class="word">Homoe<span class="os">OS</span></span>
+</div>
+<span class="kicker"><i></i>Secure payment</span>
 
 <main class="card" id="card" hidden>
   <h1 id="title">Your plan</h1>
@@ -49,10 +72,10 @@ h1{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
 <main class="card" id="bad" hidden>
   <h1>This payment link is not complete</h1>
   <p class="sub">Please open <b>Billing</b> in HomoeOS and choose your plan again. Nothing was charged.</p>
-  <a class="btn" style="text-align:center;text-decoration:none" href="https://homoeos.app/app/#billing">Open HomoeOS Billing</a>
+  <a class="btn" href="https://homoeos.app/app/#billing">Open HomoeOS Billing</a>
 </main>
 
-<p class="foot">Payments are handled by Razorpay. DotCom by Arshees never sees your card or UPI PIN.<br>Website and HomoeOS by DotCom by Arshees, India · <a href="mailto:clinic@homoeos.app">clinic@homoeos.app</a></p>
+<p class="foot">Payments are handled by Razorpay. We never see your card or UPI PIN.<br>HomoeOS is a product of DotCom by Arshees, India · <a href="mailto:clinic@homoeos.app">clinic@homoeos.app</a></p>
 
 <script>
 (function () {
@@ -110,7 +133,7 @@ h1{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
     loadCheckout().then(function () {
       var opt = {
         key: key, name: 'DotCom by Arshees', description: 'Website + HomoeOS: ' + plan,
-        prefill: { email: g('e'), contact: g('m') }, theme: { color: '#6B1E3A' },
+        prefill: { email: g('e'), contact: g('m') }, theme: { color: '#1E3A8A' },
         handler: function () { say('Payment done. Taking you back to HomoeOS…', 'ok'); location.href = back; },
         modal: { ondismiss: function () { btn.disabled = false; say('The payment window was closed. Nothing was charged unless your bank says so.'); } }
       };
