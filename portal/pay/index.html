@@ -102,7 +102,7 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
   var rows = [];
   rows.push(['Plan', plan]);
   if (auto) rows.push(['Each month', inr(base || total)]);
-  if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' once' : '')]);
+  if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' for one year' : '')]);
   if (designFee > 0) rows.push(['A website designed for your clinic', inr(designFee) + ' once']);
   var once = (nameFee > 0 ? nameFee : 0) + (designFee > 0 ? designFee : 0);
   rows.push([auto && !now ? 'To pay today' : 'Total to pay today', auto && !now ? (once > 0 ? inr(once) : 'Nothing') : inr(total), true]);
