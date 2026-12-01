@@ -140,7 +140,7 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
     var btn = $('pay'); btn.disabled = true; say('Opening the payment window…');
     loadCheckout().then(function () {
       var opt = {
-        key: key, name: 'DotCom by Arshees', description: ph ? 'Medicines from ' + plan : 'Website + HomoeOS: ' + plan,
+        key: key, name: 'DotCom by Arshees', image: 'https://arshees.com/portal/pay/logos.png', description: ph ? 'Medicines from ' + plan : 'Website + HomoeOS: ' + plan,
         prefill: { email: g('e'), contact: g('m') }, theme: { color: '#1E3A8A' },
         handler: function () { say(ph ? 'Payment done. Taking you back to your order…' : 'Payment done. Taking you back to HomoeOS…', 'ok'); location.href = back; },
         modal: { ondismiss: function () { btn.disabled = false; say('The payment window was closed. Nothing was charged unless your bank says so.'); } }
