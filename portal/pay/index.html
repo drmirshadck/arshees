@@ -71,8 +71,8 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
 
 <main class="card" id="bad" hidden>
   <h1>This payment link is not complete</h1>
-  <p class="sub">Please open <b>Billing</b> in HomoeOS and choose your plan again. Nothing was charged.</p>
-  <a class="btn" href="https://homoeos.app/app/#billing">Open HomoeOS Billing</a>
+  <p class="sub" id="badsub">Please open <b>Billing</b> in HomoeOS and choose your plan again. Nothing was charged.</p>
+  <a class="btn" id="badbtn" href="https://homoeos.app/app/#billing">Open HomoeOS Billing</a>
 </main>
 
 <p class="foot">Payments are handled by Razorpay. We never see your card or UPI PIN.<br>HomoeOS is a product of DotCom by Arshees, India · <a href="mailto:clinic@homoeos.app">clinic@homoeos.app</a></p>
@@ -89,18 +89,24 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
 
   // Only ever send the owner back to HomoeOS itself.
   var back = 'https://homoeos.app/app/#billing';
-  try { var b = new URL(g('back')); if (b.protocol === 'https:' && b.hostname === 'homoeos.app' && b.pathname.indexOf('/app/') === 0) back = b.toString(); } catch (e) { /* default */ }
+  // A patient paying for medicines (t=ph) goes back to that order's own payment page on HomoeOS, nowhere else.
+  var ph = g('t') === 'ph';
+  try { var b = new URL(g('back')); if (b.protocol === 'https:' && b.hostname === 'homoeos.app' && (ph ? (b.pathname === '/pay/' && /^#[0-9a-f]{32}$/.test(b.hash)) : b.pathname.indexOf('/app/') === 0)) back = b.toString(); else if (ph) back = ''; } catch (e) { if (ph) back = ''; }
 
   var okKey = /^rzp_(live|test)_[A-Za-z0-9]{6,40}$/.test(key);
   var okRef = (/^order_[A-Za-z0-9]{6,40}$/.test(order) && !sub) || (/^sub_[A-Za-z0-9]{6,40}$/.test(sub) && !order);
-  if (!okKey || !okRef || !(total > 0) || total > 500000) { $('bad').hidden = false; return; }
+  if (!okKey || !okRef || !(total > 0) || total > 500000 || (ph && (!back || sub))) {
+    if (ph) { $('badsub').textContent = 'Please open the payment link from your pharmacy again. Nothing was charged.'; $('badbtn').hidden = true; }
+    $('bad').hidden = false; return;
+  }
 
   var plan = g('p') || 'Plan', clinic = g('c'), name = g('n');
-  $('title').textContent = 'DotCom website + HomoeOS';
-  $('clinic').textContent = clinic ? 'For ' + clinic : '';
+  $('title').textContent = ph ? 'Payment for your medicines' : 'DotCom website + HomoeOS';
+  $('clinic').textContent = ph ? (clinic ? 'Prescribed at ' + clinic : '') : (clinic ? 'For ' + clinic : '');
   $('back').href = back;
   var rows = [];
-  rows.push(['Plan', plan]);
+  if (ph) { rows.push(['Pharmacy', plan]); if (g('no')) rows.push(['Order', g('no')]); rows.push(['For', 'Medicines and delivery']); }
+  else rows.push(['Plan', plan]);
   if (auto) rows.push(['Each month', inr(base || total)]);
   if (nameFee !== null && name) rows.push(['Your own website name', name + (nameFee > 0 ? ' · ' + inr(nameFee) + ' for one year' : '')]);
   if (designFee > 0) rows.push(['A website designed for your clinic', inr(designFee) + ' once']);
@@ -111,7 +117,7 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
     var a = document.createElement('span'), v = document.createElement('b');
     a.textContent = r[0]; v.textContent = r[1]; li.appendChild(a); li.appendChild(v); $('rows').appendChild(li);
   });
-  $('note').textContent = auto
+  $('note').textContent = ph ? 'One payment for your medicines and their delivery. After paying you come back to your order page, which shows it as paid.' : auto
     ? (now ? 'This sets up auto-debit (UPI AutoPay or card). Today’s amount is taken now and ' + inr(base || total) + ' is taken by itself every month. You can switch it off any time in HomoeOS Billing.'
            : 'This sets up auto-debit (UPI AutoPay or card). Your first monthly payment of ' + inr(base || total) + ' is taken when your current paid period ends. You can switch it off any time in HomoeOS Billing.')
     : 'One payment for the whole period. No refund once paid. We remind you before the next one is due.';
@@ -134,9 +140,9 @@ h1{font:800 26px/1.12 var(--fd);letter-spacing:-.03em;margin:0 0 4px}
     var btn = $('pay'); btn.disabled = true; say('Opening the payment window…');
     loadCheckout().then(function () {
       var opt = {
-        key: key, name: 'DotCom by Arshees', description: 'Website + HomoeOS: ' + plan,
+        key: key, name: 'DotCom by Arshees', description: ph ? 'Medicines from ' + plan : 'Website + HomoeOS: ' + plan,
         prefill: { email: g('e'), contact: g('m') }, theme: { color: '#1E3A8A' },
-        handler: function () { say('Payment done. Taking you back to HomoeOS…', 'ok'); location.href = back; },
+        handler: function () { say(ph ? 'Payment done. Taking you back to your order…' : 'Payment done. Taking you back to HomoeOS…', 'ok'); location.href = back; },
         modal: { ondismiss: function () { btn.disabled = false; say('The payment window was closed. Nothing was charged unless your bank says so.'); } }
       };
       if (order) opt.order_id = order; else { opt.subscription_id = sub; opt.recurring = true; }
